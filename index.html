@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carolina Maria de Jesus - Slides 3D</title>
+    
+    <!-- CDNs do React, ReactDOM e Babel para executar o JSX no navegador -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Font Poppins para o design -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Estilos gerais para garantir que a aplicação React ocupe a tela inteira */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0e0e0e;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden; /* Evita barra de rolagem horizontal devido à rotação 3D */
+        }
+        
+        /* Ajustes de responsividade para telas menores */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 24px !important;
+            }
+            .slide-container {
+                /* Reduz a perspectiva em telas menores para um efeito mais contido */
+                perspective: 800px !important;
+                height: 400px !important;
+                width: 95% !important;
+            }
+            .slide-item {
+                /* Ajusta a largura e a translação dos slides para caberem na tela */
+                width: 80% !important;
+                /* Assegura que o translateX se ajuste para centralizar */
+                transform: translateX(var(--translate-x)) scale(var(--scale)) rotateY(var(--rotate-y)) !important;
+            }
+            .slide-item > div {
+                /* Ajuste de padding para conteúdo em dispositivos móveis */
+                padding: 15px !important;
+            }
+            /* Esconde as setas em dispositivos muito pequenos para evitar que obstruam */
+            .nav-button {
+                padding: 10px 14px !important;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Onde o React irá renderizar o componente -->
+    <div id="root"></div>
+
+    <!-- O código JSX será processado pelo Babel -->
+    <script type="text/babel">
+        // Definição do componente principal
+        function MariaDeJesusSlides() {
+            const { useState } = React;
+
+            const slides = [
+                {
+                    title: 'Carolina Maria de Jesus',
+                    subtitle: 'O Diário de uma Favelada',
+                    text: 'Carolina Maria de Jesus foi uma escritora e poetisa brasileira, moradora da favela do Canindé, em São Paulo. Seu livro “Quarto de Despejo” retrata com sinceridade a vida dura e o olhar sensível de quem sonhava com um futuro melhor.',
+                    img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbpweUVgCNIFhq8a62ZBlRmgo7YH8hrZpmAw&s'
+                },
+                {
+                    title: 'Favela do Canindé',
+                    subtitle: 'O cenário de sua escrita',
+                    text: 'Foi na favela do Canindé que Carolina escreveu seus diários, observando e denunciando as injustiças sociais. Suas palavras ecoaram além das vielas, levando ao mundo o retrato da vida periférica.',
+                    img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDPv-3GkWIAO7rntUIqdvvlAIraPE71-ZdbA&s'
+                },
+                {
+                    title: 'Quarto de Despejo',
+                    subtitle: 'O impacto literário',
+                    text: 'Publicado em 1960, o livro tornou-se um sucesso imediato, traduzido para mais de 13 idiomas. É uma das obras mais importantes da literatura brasileira, dando voz à mulher negra e pobre.',
+                    img: 'https://upload.wikimedia.org/wikipedia/commons/d/d4/Carolina_Maria_de_Jesus_-_Quarto_de_Despejo_%281960%29.jpg'
+                },
+                {
+                    title: 'Legado e reconhecimento',
+                    subtitle: 'Uma voz que atravessa gerações',
+                    text: 'Mesmo com o sucesso, Carolina enfrentou preconceitos, mas hoje é reconhecida como uma das maiores escritoras negras do país, símbolo de resistência e inspiração.',
+                    img: 'https://upload.wikimedia.org/wikipedia/commons/5/52/Carolina_Maria_de_Jesus_em_entrevista.jpg'
+                }
+            ];
+
+            const [active, setActive] = useState(0);
+
+            const next = () => setActive((prev) => (prev + 1) % slides.length);
+            const prev = () => setActive((prev) => (prev - 1 + slides.length) % slides.length);
+
+            // Estilo principal para centralizar e garantir o fundo escuro
+            const mainStyle = {
+                background: '#0e0e0e',
+                color: '#fff',
+                minHeight: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: 'Poppins, sans-serif',
+                overflow: 'hidden',
+                padding: '20px 0'
+            };
+
+            // Estilo para o container 3D
+            const container3DStyle = {
+                position: 'relative',
+                width: '80%',
+                maxWidth: '1200px',
+                height: 500,
+                perspective: '1000px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto' /* Centraliza o container 3D */
+            };
+
+            return (
+                <div style={mainStyle}>
+                    <h1 style={{ fontSize: 36, marginBottom: 4, textAlign: 'center' }}>Carolina Maria de Jesus</h1>
+                    <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: 30, textAlign: 'center' }}>O Diário de uma Favelada — Slides em 3D</p>
+
+                    <div className="slide-container" style={container3DStyle}>
+                        {slides.map((s, i) => {
+                            const offset = i - active;
+                            const abs = Math.abs(offset);
+                            // Ajustes de escala e rotação
+                            const scale = 1 - abs * 0.1;
+                            const rotateY = offset * 25;
+                            // A translação é ajustada para telas menores via CSS
+                            const translateX = offset * 320; 
+                            
+                            const zIndex = 100 - abs;
+                            // Slides muito distantes ficam transparentes
+                            const opacity = abs > 2 ? 0 : 1; 
+                            // Propriedades CSS personalizadas para responsividade
+                            const slideVars = {
+                                '--translate-x': `${translateX}px`,
+                                '--scale': scale,
+                                '--rotate-y': `${rotateY}deg`
+                            };
+
+                            return (
+                                <div
+                                    key={i}
+                                    className="slide-item"
+                                    style={{
+                                        ...slideVars,
+                                        position: 'absolute',
+                                        width: '55%',
+                                        height: '80%',
+                                        // Usa as variáveis CSS no transform para compatibilidade responsiva
+                                        transform: `translateX(${translateX}px) scale(${scale}) rotateY(${rotateY}deg)`,
+                                        transition: 'transform 0.8s ease, opacity 0.8s ease',
+                                        zIndex,
+                                        opacity,
+                                        borderRadius: 16,
+                                        overflow: 'hidden',
+                                        boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
+                                        background: '#111',
+                                        // O slide ativo tem um brilho extra
+                                        border: i === active ? '2px solid #a3f7bf' : 'none'
+                                    }}
+                                >
+                                    <img 
+                                        src={s.img} 
+                                        alt={s.title} 
+                                        onError={(e) => { e.target.onerror = null; e.target.src = "https://placehold.co/600x400/343a40/ffffff?text=IMAGEM+INDISPONÍVEL"; }}
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} 
+                                    />
+                                    <div style={{ position: 'absolute', bottom: 0, width: '100%', boxSizing: 'border-box', background: 'rgba(0,0,0,0.7)', padding: 20 }}>
+                                        <h2 style={{ margin: 0, fontSize: '1.5rem' }}>{s.title}</h2>
+                                        <h4 style={{ margin: '4px 0 10px 0', color: 'rgba(255,255,255,0.8)', fontSize: '1rem' }}>{s.subtitle}</h4>
+                                        <p style={{ fontSize: 14, lineHeight: 1.5 }}>{s.text}</p>
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        {/* Botões de Navegação */}
+                        <button 
+                            className="nav-button"
+                            onClick={prev} 
+                            style={{ 
+                                position: 'absolute', 
+                                left: 30, 
+                                top: '50%', 
+                                transform: 'translateY(-50%)', 
+                                background: 'rgba(255,255,255,0.2)', 
+                                border: 'none', 
+                                color: '#fff', 
+                                padding: '12px 16px', 
+                                borderRadius: '50%', 
+                                cursor: 'pointer', 
+                                zIndex: 200,
+                                transition: 'background 0.3s'
+                            }}
+                            onMouseOver={(e) => e.target.style.background = 'rgba(255,255,255,0.4)'}
+                            onMouseOut={(e) => e.target.style.background = 'rgba(255,255,255,0.2)'}
+                            aria-label="Slide Anterior"
+                        >
+                            &lt;
+                        </button>
+                        <button 
+                            className="nav-button"
+                            onClick={next} 
+                            style={{ 
+                                position: 'absolute', 
+                                right: 30, 
+                                top: '50%', 
+                                transform: 'translateY(-50%)', 
+                                background: 'rgba(255,255,255,0.2)', 
+                                border: 'none', 
+                                color: '#fff', 
+                                padding: '12px 16px', 
+                                borderRadius: '50%', 
+                                cursor: 'pointer', 
+                                zIndex: 200,
+                                transition: 'background 0.3s'
+                            }}
+                            onMouseOver={(e) => e.target.style.background = 'rgba(255,255,255,0.4)'}
+                            onMouseOut={(e) => e.target.style.background = 'rgba(255,255,255,0.2)'}
+                            aria-label="Próximo Slide"
+                        >
+                            &gt;
+                        </button>
+                    </div>
+
+                    <footer style={{ marginTop: 30, fontSize: 13, color: 'rgba(255,255,255,0.6)', textAlign: 'center', padding: '0 20px' }}>
+                        Imagens e resumos sobre a vida e obra de Carolina Maria de Jesus.
+                    </footer>
+                </div>
+            );
+        }
+
+        // Renderiza o componente React no elemento com ID 'root'
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MariaDeJesusSlides />);
+    </script>
+</body>
+</html>
+
